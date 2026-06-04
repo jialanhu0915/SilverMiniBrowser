@@ -1,0 +1,64 @@
+# 待办事项 (TODO)
+
+> 按优先级分组。完成时把 `[ ]` 改成 `[x]`，并去 [PROGRESS.md](PROGRESS.md) 追加完成记录。
+> **当前状态**：项目重建中（详见 [DECISIONS.md § D-007](DECISIONS.md)）
+
+---
+
+## ✅ 阶段 0：重建项目（已完成）
+
+- [x] **备份** CLAUDE.md 和 docs/ 到项目外的位置
+- [x] **删除** 旧项目（`SilverMiniBrowser.slnx` 和 `SilverMiniBrowser/` 文件夹）
+- [x] **重新创建** MFC 应用程序（MFC Standard 风格 + CHtmlView）
+- [x] **恢复** CLAUDE.md 和 docs/ 到新项目根目录
+- [x] **首次编译运行** F7 + F5，确认浏览器能打开默认页面
+- [x] **验证项目样式**：`MainFrm.h` 中是 `CFrameWnd`/`CToolBar`/`CDialogBar`（经典 MFC），不是 Feature Pack
+
+---
+
+## 优先级 P0（必须 - 作业要求的功能）
+
+### 工具栏（用经典 CToolBar，不再用 CDialogBar）
+- [ ] 在工具栏添加 4 个按钮：后退 / 前进 / 主页 / 历史
+- [ ] 写 4 个 `ON_COMMAND` 消息处理函数
+- [ ] 在 View 类实现 4 个对应方法（`GoBack` / `GoForward` / `GoHome` / 显示历史）
+
+### 地址栏（用 Combo Box + Edit Control）
+- [ ] 在工具栏添加地址栏（用 `CToolBar::InsertControl` 或 `CMFCToolBar` 的 ComboxBox 控件）
+- [ ] 回车/点击"转到"按钮调用 `Navigate2()`
+- [ ] 每次跳转后同步更新地址栏
+
+### 历史记录
+- [ ] 在 View 类加 `CStringList m_strHistory` 成员
+- [ ] 重写 `OnBeforeNavigate2()`，把 URL 加入历史
+- [ ] "历史"按钮弹出菜单或对话框显示最近 4 个 URL
+
+---
+
+## 优先级 P1（最好有 - 提升代码质量）
+
+- [ ] 完善所有代码的 Doxygen 注释
+- [ ] 清理无关的 MFC 模板代码
+- [ ] 错误处理：找不到 URL、超时等
+
+## 优先级 P2（可选 - 锦上添花）
+
+- [ ] 优化界面外观（图标、布局）
+- [ ] 添加刷新、停止等额外按钮
+- [ ] 历史记录持久化（保存到文件）
+
+---
+
+## 文档维护说明
+
+新增待办：
+
+```markdown
+- [ ] [具体可执行的描述]
+```
+
+完成时：
+
+1. 把 `[ ]` 改成 `[x]`
+2. 去 [PROGRESS.md](PROGRESS.md) 追加一条"✅ 完成"
+3. 如果是解决某个问题，去 [ISSUES.md](ISSUES.md) 标记已解决

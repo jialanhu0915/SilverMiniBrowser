@@ -1,0 +1,85 @@
+# 进度日志 (PROGRESS)
+
+> 按时间**倒序**记录。每完成一项工作，**追加到顶部**。
+> 维护规则：完成 → 加 ✅ 条目；开始 → 加 🔄 条目。
+
+---
+
+## 2026-06-04
+
+### ✅ 完成：改默认 URL 为 example.com
+- `SilverMiniBrowserView.cpp:OnInitialUpdate` 把 `http://www.bing.com` 改成 `https://example.com`
+- 运行验证：成功打开 example.com，无脚本错误弹窗
+- 关联：[ISSUES.md § 问题 #3](ISSUES.md) / [DECISIONS.md § D-005](DECISIONS.md)
+
+### ✅ 完成：重建项目成功（MFC Standard 风格）
+- 删除了旧 Office 风格项目，重新创建为 MFC Standard
+- 验证关键 API 全部是经典 MFC：
+  - `CFrameWnd`（不是 `CFrameWndEx`）
+  - `CToolBar` / `CReBar` / `CDialogBar` / `CStatusBar`（不是 `CMFC*`）
+- 编译通过、运行成功（`x64/` 目录已生成）
+- 恢复了 CLAUDE.md 和 docs/ 全部 4 个文档
+- **新发现**：`MainFrm.cpp` 已经预置了 `m_wndDlgBar`，可直接利用
+- 关联：[DECISIONS.md § D-007](DECISIONS.md) / [ISSUES.md § 问题 #4](ISSUES.md)
+
+### ✅ 完成：决定重建项目（MFC Standard 风格）
+- 触发：反复触发 `winfrm2.cpp` 断言（详见 [ISSUES.md § 问题 #4](ISSUES.md)）
+- 决定：删掉旧项目（Office 风格），重新创建时选 MFC Standard
+- 详情：[DECISIONS.md § D-007](DECISIONS.md)
+
+### ❌ 放弃：旧项目中加工具栏按钮（CDialogBar 方案）
+- 失败原因：MFC Feature Pack 项目（CMFCToolBar 等）与经典 CDialogBar 不兼容
+- 已做但废弃：清理 IDE 窗口、修 nullptr 错误、改默认主页（这些思路会在新项目中重做）
+- **新项目会重新做**，但代码更简单
+
+### ✅ 完成：在 `IDD_BROWSER_BAR` 加 4 个按钮 + 4 个 ID
+- 在 `Resource.h` 加了 `ID_BROWSER_BACK` / `FORWARD` / `HOME` / `HISTORY`
+- 创建了 `IDD_BROWSER_BAR` 对话框模板，4 个按钮 BACK/FORWARD/HOME/HISTORY
+- 教训：按钮 ID 命名要带前缀（如 `ID_BROWSER_*`），避免和 MFC 标准 ID 冲突
+
+### ✅ 完成：选定最终方案——选老网站，不加 SetSilent
+- 决定：默认主页改用更老/更简单的网站（如 `https://example.com`）
+- 决定**不**使用 `SetSilent(TRUE)` —— 它是"压制"不是"解决"
+- 详情：[ISSUES.md § 问题 #3](ISSUES.md) / [DECISIONS.md § D-006](DECISIONS.md)
+
+### ✅ 完成：修改默认主页地址为 `https://www.bing.com`
+- 改 `SilverMiniBrowserView.cpp:OnInitialUpdate` 中的 `Navigate2` 参数
+- **测试结果**：程序启动后能成功跳转到必应首页（HTTP 302 → https）
+- **发现新问题**：必应页面的 JavaScript 用到 `PerformanceObserver` 等现代 API，Trident 引擎不支持，弹出脚本错误对话框
+
+### ✅ 完成：清理 MFC 项目自带的 IDE 风格停靠窗口
+- 注释了 `MainFrm.h` 中的 4 个 include、4 个成员变量、2 个函数声明
+- 注释了 `MainFrm.cpp` 中 `OnCreate` 里的 `CreateDockingWindows()` 调用及 `DockPane` 系列调用
+- 注释了 `MainFrm.cpp` 中 `CreateDockingWindows()` 和 `SetDockingWindowIcons()` 函数定义
+- 注释了 `OnApplicationLook` 和 `OnSettingChange` 中的 `m_wndOutput.UpdateFonts()`
+- **原因**：VS 模板自动生成的 IDE 风格窗口，对浏览器作业无用且挤占显示区域
+- **决定**：先**注释**而非删除，便于回滚
+- **详情**：[ISSUES.md § 问题 #2](ISSUES.md)
+
+### ✅ 完成：修复编译错误 `CHtmlView::Navigate2` 重载不匹配
+- **原因**：`nullptr` 不能转换为 `DWORD` 类型
+- **解决**：将第 2 个参数 `nullptr` 改为 `0`（DWORD 是整数）
+- **学到**：调用重载函数时，参数类型必须和声明完全一致
+- **详情**：[ISSUES.md § 问题 #1](ISSUES.md)
+
+### ✅ 完成：在 Visual Studio 中创建 MFC 应用程序 `SilverMiniBrowser`
+- **位置**：`B:\VS_Project\SilverMiniBrowser\`
+- **视图基类**：`CHtmlView`
+- **项目模板**：单文档 + MFC 标准 + VS 2005 风格
+
+---
+
+## 文档维护说明
+
+每次有新进展，按以下模板追加（注意是**追加到顶部**）：
+
+```markdown
+### ✅ 完成：[做完了什么]
+- 改了哪些文件
+- 测试结果
+- 关联：[其他文档路径]
+
+### 🔄 进行中：[正在做什么]
+- 计划
+- 遇到的问题
+```
