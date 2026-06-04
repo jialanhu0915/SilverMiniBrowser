@@ -14,7 +14,7 @@
 // 有关此类的实现，请参阅 SilverMiniBrowser.cpp
 //
 
-class CSilverMiniBrowserApp : public CWinAppEx
+class CSilverMiniBrowserApp : public CWinApp
 {
 public:
 	CSilverMiniBrowserApp() noexcept;
@@ -27,12 +27,6 @@ public:
 
 // 实现
 	UINT  m_nAppLook;
-	BOOL  m_bHiColorIcons;
-
-	virtual void PreLoadState();
-	virtual void LoadCustomState();
-	virtual void SaveCustomState();
-
 	afx_msg void OnAppAbout();
 	DECLARE_MESSAGE_MAP()
 };

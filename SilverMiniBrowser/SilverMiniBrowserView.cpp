@@ -25,8 +25,6 @@ IMPLEMENT_DYNCREATE(CSilverMiniBrowserView, CHtmlView)
 BEGIN_MESSAGE_MAP(CSilverMiniBrowserView, CHtmlView)
 	// 标准打印命令
 	ON_COMMAND(ID_FILE_PRINT, &CHtmlView::OnFilePrint)
-	ON_WM_CONTEXTMENU()
-	ON_WM_RBUTTONUP()
 END_MESSAGE_MAP()
 
 // CSilverMiniBrowserView 构造/析构
@@ -53,33 +51,12 @@ void CSilverMiniBrowserView::OnInitialUpdate()
 {
 	CHtmlView::OnInitialUpdate();
 
-	Navigate2(_T("http://www.msdn.microsoft.com/visualc/"), 0 ,nullptr, nullptr);
+	Navigate2(_T("http://www.example.com"), 0, nullptr, nullptr);
 }
 
 
 // CSilverMiniBrowserView 打印
 
-
-void CSilverMiniBrowserView::OnFilePrintPreview()
-{
-#ifndef SHARED_HANDLERS
-	AFXPrintPreview(this);
-#endif
-}
-
-
-void CSilverMiniBrowserView::OnRButtonUp(UINT /* nFlags */, CPoint point)
-{
-	ClientToScreen(&point);
-	OnContextMenu(this, point);
-}
-
-void CSilverMiniBrowserView::OnContextMenu(CWnd* /* pWnd */, CPoint point)
-{
-#ifndef SHARED_HANDLERS
-	theApp.GetContextMenuManager()->ShowPopupMenu(IDR_POPUP_EDIT, point.x, point.y, this, TRUE);
-#endif
-}
 
 
 // CSilverMiniBrowserView 诊断
