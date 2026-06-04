@@ -25,6 +25,10 @@ IMPLEMENT_DYNCREATE(CSilverMiniBrowserView, CHtmlView)
 BEGIN_MESSAGE_MAP(CSilverMiniBrowserView, CHtmlView)
 	// 标准打印命令
 	ON_COMMAND(ID_FILE_PRINT, &CHtmlView::OnFilePrint)
+	ON_COMMAND(ID_BROWSER_BACK, &CSilverMiniBrowserView::OnBrowserBack)
+	ON_COMMAND(ID_BROWSER_FORWARD, &CSilverMiniBrowserView::OnBrowserForward)
+	ON_COMMAND(ID_BROWSER_HOME, &CSilverMiniBrowserView::OnBrowserHome)
+	ON_COMMAND(ID_BROWSER_HISTORY, &CSilverMiniBrowserView::OnBrowserHistory)
 END_MESSAGE_MAP()
 
 // CSilverMiniBrowserView 构造/析构
@@ -81,3 +85,24 @@ CSilverMiniBrowserDoc* CSilverMiniBrowserView::GetDocument() const // 非调试�
 
 
 // CSilverMiniBrowserView 消息处理程序
+void CSilverMiniBrowserView::OnBrowserBack()
+{
+	GoBack();
+}
+
+void CSilverMiniBrowserView::OnBrowserForward()
+{
+	GoForward();
+}
+
+void CSilverMiniBrowserView::OnBrowserHome()
+{
+	GoHome();
+}
+
+void CSilverMiniBrowserView::OnBrowserHistory()
+{
+	// 暂未实现，下个任务再做
+	AfxMessageBox(_T("历史记录功能即将实现"));
+}
+

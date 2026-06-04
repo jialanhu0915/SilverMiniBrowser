@@ -9,6 +9,7 @@
 
 | # | 日期 | 决策 | 备选方案 | 选择理由 |
 |---|------|------|---------|---------|
+| D-008 | 2026-06-04 | 历史记录用 **CHistoryDlg 模态对话框 + CListBox** | CStringList + ON_COMMAND_RANGE + 弹出菜单 | 用户指出"正常办法应该是动态生成的列表"。手动注册 100 个 ID 维护成本高，弹出菜单在 URL 多时也无法滚动。**对话框 + CListBox 是最自然的 UI**：动态填充、双击访问、可以滚动 |
 | D-007 | 2026-06-04 | **重建项目**，选 MFC Standard 风格 | 继续修补 Office 风格项目 | MFC Feature Pack（CMFCToolBar 等）与经典 MFC（CDialogBar）API 不兼容；旧项目陷入 winfrm2.cpp 断言死循环；重建比继续修补快 5 倍 |
 | D-006 | 2026-06-04 | **不加** `SetSilent(TRUE)`，改为选老网站 | 静默 + 任何网址 | 静默是"压制问题"不是"解决问题"；选老网站是从源头避开，更工程化 |
 | D-005 | 2026-06-04 | 默认主页改回 `https://example.com` | bing.com / baidu.com | example.com 是 IANA 标准测试页，纯静态 HTML，**从源头解决脚本错误**而非压制弹窗 |

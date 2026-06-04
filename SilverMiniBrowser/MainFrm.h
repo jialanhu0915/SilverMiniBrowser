@@ -34,12 +34,14 @@ protected:  // 控件条嵌入成员
 	CReBar            m_wndReBar;
 	CDialogBar        m_wndDlgBar;
 	CStatusBar        m_wndStatusBar;
+	CEdit			  m_wndUrl;
 
 // 生成的消息映射函数
 protected:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg void OnApplicationLook(UINT id);
 	afx_msg void OnUpdateApplicationLook(CCmdUI* pCmdUI);
+	afx_msg void OnBrowserSearch();
 	DECLARE_MESSAGE_MAP()
 
 };

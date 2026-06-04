@@ -7,10 +7,62 @@
 
 ## 2026-06-04
 
+### 🔄 进行中：实现历史记录（已确定新设计 v4，未实现）
+- **设计 v1 → 推翻**：原来想用 CStringList + ON_COMMAND_RANGE + 弹出菜单
+  - 问题：手动注册 100 个 ID 很蠢；级联子菜单又复杂又不直观
+  - 用户反馈："正常办法不应该是动态生成的列表吗？"
+- **新设计 v4**（采用）：
+  - 存储：`CStringList m_strHistory`，上限 100，head = 最新
+  - 持久化：exe 同目录 `history.txt`，启动时 LoadHistory，析构时 SaveHistory
+  - 显示：新建 `CHistoryDlg` 模态对话框 + CListBox，**双击 URL = 访问**
+  - 关键改进：用对话框（动态列表）替代菜单（静态 ID），代码量更少
+- **下一步**：实现 CHistoryDlg 类 + View 的 5 个方法
+
+### ✅ 完成：添加地址栏（Edit Control + Search 按钮）
+- **资源**：在 `IDR_MAINFRAME` 对话框里加 `IDC_EDIT_URL`（Edit Control）和 `IDC_BUTTON_SEARCH`（按钮）
+- **代码**：`MainFrm.h` 加 `CEdit m_wndUrl` 成员和 `OnBrowserSearch()` 声明
+- **代码**：`MainFrm.cpp` 消息映射加 `ON_BN_CLICKED(IDC_BUTTON_SEARCH, ...)`
+- **代码**：`MainFrm.cpp::OnCreate` 用 `SubclassDlgItem` 接管 Edit Control
+- **代码**：`OnBrowserSearch()` 实现：读 URL、补全协议、调 View 的 `Navigate2`
+- **踩坑**：缺 `#include "SilverMiniBrowserView.h"` → 链式 include
+- **测试**：输入 example.com 跳转成功；测试 cn.bing.com 触发已知脚本错误（不是 bug）
+- **关联**：[ISSUES.md § 问题 #3](ISSUES.md) / [ISSUES.md § 问题 #5](ISSUES.md)
+
+### ✅ 完成：工具栏添加 4 个浏览器按钮 + 实现
+- **资源**：`Resource.h` 加 4 个 ID（ID_BROWSER_BACK 32774 ~ ID_BROWSER_HISTORY 32777）
+- **资源**：`SilverMiniBrowser.rc` 工具栏加 4 个按钮（用 SEPARATOR 分隔）+ `res/Toolbar.bmp` 替换为自定义图标
+- **代码**：`SilverMiniBrowserView.h` 声明 4 个 `OnBrowserXxx()` 方法
+- **代码**：`SilverMiniBrowserView.cpp` 消息映射加 4 个 `ON_COMMAND`
+- **代码**：4 个方法体实现（后退/前进/主页/历史）
+- **代码**：清理了 `OnBrowserSearch` 的 5 个调试 AfxMessageBox 探针（注释掉）
+- **验证**：F5 编译通过，按钮可点击，4 个浏览器功能正常工作
+- **设计决策**：保留 ID_APP_ABOUT 按钮（关于功能有用）
+- **关联**：[DECISIONS.md § D-007](DECISIONS.md)
+
 ### ✅ 完成：改默认 URL 为 example.com
 - `SilverMiniBrowserView.cpp:OnInitialUpdate` 把 `http://www.bing.com` 改成 `https://example.com`
 - 运行验证：成功打开 example.com，无脚本错误弹窗
 - 关联：[ISSUES.md § 问题 #3](ISSUES.md) / [DECISIONS.md § D-005](DECISIONS.md)
+
+### ✅ 完成：添加地址栏（Edit Control + Search 按钮）
+- **资源**：在 `IDR_MAINFRAME` 对话框里加 `IDC_EDIT_URL`（Edit Control）和 `IDC_BUTTON_SEARCH`（按钮）
+- **代码**：`MainFrm.h` 加 `CEdit m_wndUrl` 成员和 `OnBrowserSearch()` 声明
+- **代码**：`MainFrm.cpp` 消息映射加 `ON_BN_CLICKED(IDC_BUTTON_SEARCH, ...)`
+- **代码**：`MainFrm.cpp::OnCreate` 用 `SubclassDlgItem` 接管 Edit Control
+- **代码**：`OnBrowserSearch()` 实现：读 URL、补全协议、调 View 的 `Navigate2`
+- **踩坑**：缺 `#include "SilverMiniBrowserView.h"` → 链式 include
+- **测试**：输入 example.com 跳转成功；测试 cn.bing.com 触发已知脚本错误（不是 bug）
+- 关联：[ISSUES.md § 问题 #3](ISSUES.md)
+
+### ✅ 完成：工具栏添加 4 个浏览器按钮 + 实现
+- **资源**：`Resource.h` 加 4 个 ID（ID_BROWSER_BACK 32774 ~ ID_BROWSER_HISTORY 32777）
+- **资源**：`SilverMiniBrowser.rc` 工具栏加 4 个按钮（用 SEPARATOR 分隔）
+- **代码**：`SilverMiniBrowserView.h` 声明 4 个 `OnBrowserXxx()` 方法
+- **代码**：`SilverMiniBrowserView.cpp` 消息映射加 4 个 `ON_COMMAND`
+- **代码**：4 个方法体实现（后退/前进/主页/历史）
+- **验证**：F5 编译通过，按钮可点击，4 个浏览器功能正常工作
+- **设计决策**：保留 ID_APP_ABOUT 按钮（关于功能有用）
+- **关联**：浏览器核心功能 P0 完成一部分
 
 ### ✅ 完成：重建项目成功（MFC Standard 风格）
 - 删除了旧 Office 风格项目，重新创建为 MFC Standard

@@ -6,6 +6,7 @@
 #include "framework.h"
 #include "SilverMiniBrowser.h"
 
+#include "SilverMiniBrowserView.h"
 #include "MainFrm.h"
 
 #ifdef _DEBUG
@@ -20,6 +21,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	ON_WM_CREATE()
 	ON_COMMAND_RANGE(ID_VIEW_APPLOOK_WIN_2000, ID_VIEW_APPLOOK_WINDOWS_7, &CMainFrame::OnApplicationLook)
 	ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_APPLOOK_WIN_2000, ID_VIEW_APPLOOK_WINDOWS_7, &CMainFrame::OnUpdateApplicationLook)
+	ON_BN_CLICKED(IDC_BUTTON_SEARCH, &CMainFrame::OnBrowserSearch)
 END_MESSAGE_MAP()
 
 static UINT indicators[] =
@@ -29,6 +31,7 @@ static UINT indicators[] =
 	ID_INDICATOR_NUM,
 	ID_INDICATOR_SCRL,
 };
+
 
 // CMainFrame 构造/析构
 
@@ -72,6 +75,8 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	m_wndStatusBar.SetIndicators(indicators, sizeof(indicators)/sizeof(UINT));
 
 	// TODO: 如果不需要工具使用技巧，则将此移除
+
+	m_wndUrl.SubclassDlgItem(IDC_EDIT_URL, &m_wndDlgBar);
 	m_wndToolBar.SetBarStyle(m_wndToolBar.GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY);
 
 	return 0;
@@ -176,5 +181,36 @@ void CMainFrame::OnApplicationLook(UINT id)
 void CMainFrame::OnUpdateApplicationLook(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetRadio(theApp.m_nAppLook == pCmdUI->m_nID);
+}
+
+void CMainFrame::OnBrowserSearch()
+{
+	// 探针 1：函数被调用了吗？
+	// AfxMessageBox(_T("✓ 按钮点击被响应了"));
+
+	// 探针 2：URL 读到了吗？
+	CString strUrl;
+	m_wndUrl.GetWindowText(strUrl);
+	CString strMsg;
+	// strMsg.Format(_T("读到的 URL：\n'%s'\n长度：%d"), strUrl, strUrl.GetLength());
+	// AfxMessageBox(strMsg);
+
+	if (strUrl.IsEmpty()) return;
+
+	// 探针 3：补全协议
+	if (strUrl.Left(7) != _T("http://") && strUrl.Left(8) != _T("https://"))
+		strUrl = _T("https://") + strUrl;
+
+	// 探针 4：View 找到了吗？
+	CSilverMiniBrowserView* pView = (CSilverMiniBrowserView*)GetActiveView();
+	/*
+	if (pView == nullptr)
+	{
+		AfxMessageBox(_T("❌ pView 是空的！GetActiveView() 返回 null"));
+		return;
+	}
+	*/
+	// 探针 5：跳转
+	pView->Navigate2(strUrl, 0, NULL);
 }
 

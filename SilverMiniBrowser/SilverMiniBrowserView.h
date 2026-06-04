@@ -3,7 +3,7 @@
 //
 
 #pragma once
-
+#include "SilverMiniBrowserDoc.h"
 
 class CSilverMiniBrowserView : public CHtmlView
 {
@@ -17,6 +17,10 @@ public:
 
 // 操作
 public:
+	afx_msg void OnBrowserBack();
+	afx_msg void OnBrowserForward();
+	afx_msg void OnBrowserHome();
+	afx_msg void OnBrowserHistory();
 
 // 重写
 public:

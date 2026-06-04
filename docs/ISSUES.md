@@ -65,6 +65,30 @@
 - **教训**：调用重载函数时，`nullptr` 不等同于 `0`，遇到整数形参要用 `0` 或显式类型转换
 - **相关代码**：`SilverMiniBrowserView.cpp:56`
 
+## 问题 #5：链式 include 依赖（添加地址栏时遇到）
+- **日期**：2026-06-04
+- **现象**：在 `MainFrm.cpp` 中使用 `CSilverMiniBrowserView*` 时报 7 个编译错误：
+  - "缺少类型说明符 - 假定为 int..."
+  - "未定义标识符 CSilverMiniBrowserView"
+  - "应输入 ;"
+  - "语法错误: 缺少 ; 在 * 的前面"
+- **原因**：C++ 编译器**逐文件编译**，每个 `.cpp` 只看自己包含的头文件。`MainFrm.cpp` 只 `#include "MainFrm.h"`，不知道 `CSilverMiniBrowserView` 这个类的存在。
+- **解决方案**：
+  - 在 `MainFrm.cpp` 顶部加 `#include "SilverMiniBrowserView.h"`
+  - 同时 `SilverMiniBrowserView.h` 缺 `#include "SilverMiniBrowserDoc.h"`（因为用了 `GetDocument()` 返回 `CSilverMiniBrowserDoc*`）
+- **链式关系**：
+  ```
+  MainFrm.cpp
+    └── MainFrm.h
+    └── SilverMiniBrowserView.h
+          └── SilverMiniBrowserDoc.h
+  ```
+- **教训**：
+  - **C++ 不是 Java/Python**——一个文件用了什么类，就必须显式 include 它的头文件
+  - **头文件的"传递性 include"不可靠**——不要因为 `A.h` 包含了 `B.h` 就以为 `A.h` 的使用者能自动看到 `B.h`
+  - 编译错误**成串出现**是 C++ 编译器的特点，**第一个错误才是关键**，后面都是级联反应
+- **相关代码**：`MainFrm.cpp:9`、`SilverMiniBrowserView.h:6`
+
 ---
 
 ## 文档维护说明
