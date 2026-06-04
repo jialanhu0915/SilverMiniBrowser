@@ -10,6 +10,9 @@
 *.userosscache
 *.sln.docstates
 
+# AI assistant instructions (project-local, not for public repo)
+CLAUDE.md
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
