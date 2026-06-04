@@ -19,9 +19,13 @@
 #define ID_VIEW_APPLOOK_OFF_2007_SILVER 217
 #define ID_VIEW_APPLOOK_OFF_2007_AQUA   218
 #define ID_VIEW_APPLOOK_WINDOWS_7       219
+#define IDD_HISTORY                     313
 #define IDC_EDIT_URL                    1000
 #define IDC_BUTTON_SEARCH               1001
 #define IDC_COMBO1                      1002
+#define IDC_LIST_HISTORY                1005
+#define IDC_BUTTON_RED                  1006
+#define IDC_BUTTON_REDIRECT             1006
 #define ID_BROWSER_BACK                 32774
 #define ID_BROWSER_FORWARD              32775
 #define ID_BROWSER_HOME                 32776
@@ -31,9 +35,9 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        313
+#define _APS_NEXT_RESOURCE_VALUE        315
 #define _APS_NEXT_COMMAND_VALUE         32778
-#define _APS_NEXT_CONTROL_VALUE         1003
+#define _APS_NEXT_CONTROL_VALUE         1007
 #define _APS_NEXT_SYMED_VALUE           310
 #endif
 #endif

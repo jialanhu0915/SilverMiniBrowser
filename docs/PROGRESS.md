@@ -7,6 +7,31 @@
 
 ## 2026-06-04
 
+### ✅ 完成：实现历史记录功能（设计 v4 落地）
+- **资源**：VS 资源视图加 `IDD_HISTORY` 对话框（含 CListBox + 按钮），`Resource.h` 加 `IDC_LIST_HISTORY`
+- **代码**：新建 `HistoryDlg.h/.cpp`，实现 `CHistoryDlg`（CDialog 子类）
+  - `OnInitDialog` 用 `SubclassDlgItem` 接管 ListBox，从 View 的 `m_strHistory` 填充
+  - `LBN_DBLCLK` 消息：双击某行 → 跳转到该 URL → 关闭对话框
+  - `BN_CLICKED` 消息：选中后点按钮 → 同上（共用 `NavigateToSelected` 辅助函数）
+- **代码**：`SilverMiniBrowserView.h/.cpp` 加历史存储
+  - `CStringList m_strHistory`（公开成员，上限 100，head = 最新）
+  - override `OnBeforeNavigate2`：去重 + AddHead + 容量控制
+  - `LoadHistory`：从 exe 同目录 `history.txt` 读（**用 AddTail 不是 AddHead**）
+  - `SaveHistory`：写入 `history.txt`（**WriteString 不自动加 \n，要自己拼**）
+  - `OnInitialUpdate` 末尾调 `LoadHistory`；析构调 `SaveHistory`
+  - `OnBrowserHistory` 改成 `CHistoryDlg dlg(this); dlg.DoModal();`
+- **验证**：F7 build 通过；F5 跑通
+  - 跳多个 URL → 历史按钮弹出对话框 → ListBox 显示
+  - 双击 / 点按钮都能跳转
+  - 关程序 → `history.txt` 每行一个 URL
+  - 重启 → 历史保留
+- **踩坑**（详见 [ISSUES.md § 问题 #6](ISSUES.md)）：
+  - `CHtmlView::OnBeforeNavigate2` 第 4 个参数是 `CByteArray&`，**不是 `LPBYTE*`**（我最初给的签名错了）
+  - `CStdioFile::WriteString` **不自动加 `\n`**，第一版 save 出来所有 URL 拼成一坨
+  - `CStringList` 加载用 `AddTail` 不是 `AddHead`（反直觉）
+  - `m_strHistory` 改成 `public`（CHistoryDlg 不是派生类，访问不到 protected）
+- **设计决策**：[DECISIONS.md § D-008](DECISIONS.md)
+
 ### 🔄 进行中：实现历史记录（已确定新设计 v4，未实现）
 - **设计 v1 → 推翻**：原来想用 CStringList + ON_COMMAND_RANGE + 弹出菜单
   - 问题：手动注册 100 个 ID 很蠢；级联子菜单又复杂又不直观

@@ -1,7 +1,7 @@
 # 待办事项 (TODO)
 
 > 按优先级分组。完成时把 `[ ]` 改成 `[x]`，并去 [PROGRESS.md](PROGRESS.md) 追加完成记录。
-> **当前状态**：工具栏 ✅、地址栏 ✅ 完成；历史记录实现中（设计 v4 已定，详见 [DECISIONS.md § D-008](DECISIONS.md)）
+> **当前状态**：工具栏 ✅、地址栏 ✅、历史记录 ✅ 全部完成（详见 [PROGRESS.md](PROGRESS.md)）
 
 ---
 
@@ -30,12 +30,12 @@
 - [ ] **待优化**：每次跳转后同步更新地址栏内容（当前是单向输入，没显示当前 URL）
 
 ### 历史记录（新设计 v4：对话框 + 持久化）
-- [ ] 在 View 类加 `CStringList m_strHistory` 成员（上限 100）
-- [ ] 重写 `OnBeforeNavigate2()`，把 URL 加入历史（去重）
-- [ ] 新建 `CHistoryDlg` 类（CDialog 子类 + CListBox 控件）
-- [ ] "历史"按钮弹出 CHistoryDlg 对话框
-- [ ] 持久化：实现 `LoadHistory` / `SaveHistory`（exe 同目录 `history.txt`）
-- [ ] 接入 `OnInitialUpdate` 调 Load，析构函数调 Save
+- [x] 在 View 类加 `CStringList m_strHistory` 成员（上限 100）
+- [x] 重写 `OnBeforeNavigate2()`，把 URL 加入历史（去重）
+- [x] 新建 `CHistoryDlg` 类（CDialog 子类 + CListBox 控件）
+- [x] "历史"按钮弹出 CHistoryDlg 对话框
+- [x] 持久化：实现 `LoadHistory` / `SaveHistory`（exe 同目录 `history.txt`）
+- [x] 接入 `OnInitialUpdate` 调 Load，析构函数调 Save
 - **设计决策**：用对话框（CListBox 动态列表）替代 v1 的弹出菜单（手动 ID 范围）→ [DECISIONS.md § D-008](DECISIONS.md)
 
 ---

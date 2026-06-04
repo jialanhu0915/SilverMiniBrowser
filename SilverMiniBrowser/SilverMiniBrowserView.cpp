@@ -12,7 +12,7 @@
 
 #include "SilverMiniBrowserDoc.h"
 #include "SilverMiniBrowserView.h"
-
+#include "HistoryDlg.h"
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #endif
@@ -41,6 +41,30 @@ CSilverMiniBrowserView::CSilverMiniBrowserView() noexcept
 
 CSilverMiniBrowserView::~CSilverMiniBrowserView()
 {
+	SaveHistory();
+}
+
+void CSilverMiniBrowserView::LoadHistory()
+{
+	TCHAR szPath[MAX_PATH];
+	GetModuleFileName(NULL, szPath, MAX_PATH);
+	CString strDir(szPath);
+	int nPos = strDir.ReverseFind(_T('\\'));
+	if (nPos > 0) strDir = strDir.Left(nPos);
+	CString strFile = strDir + _T("\\history.txt");
+
+	// 文件不存在是正常情况（首次启动），静默忽略
+	CStdioFile file;
+	CFileException ex;
+	if (file.Open(strFile, CFile::modeRead | CFile::typeText, &ex))
+	{
+		CString line;
+		while (file.ReadString(line))
+		{
+			m_strHistory.AddTail(line);   // 保持 head = 最新
+		}
+		file.Close();
+	}
 }
 
 BOOL CSilverMiniBrowserView::PreCreateWindow(CREATESTRUCT& cs)
@@ -51,11 +75,25 @@ BOOL CSilverMiniBrowserView::PreCreateWindow(CREATESTRUCT& cs)
 	return CHtmlView::PreCreateWindow(cs);
 }
 
+void CSilverMiniBrowserView::OnBeforeNavigate2(LPCTSTR lpszURL, DWORD nFlags, LPCTSTR lpszTargetFrameName, CByteArray& baPostedData, LPCTSTR lpszHeaders, BOOL* pbCancel)
+{
+	// TODO: 你的代码（去重 + AddHead + 容量控制）
+	POSITION pos = m_strHistory.Find(lpszURL);
+	if (pos != NULL) m_strHistory.RemoveAt(pos);
+	m_strHistory.AddHead(lpszURL);
+	while (m_strHistory.GetCount() > MAX_HISTORY)
+		m_strHistory.RemoveTail();
+	CHtmlView::OnBeforeNavigate2(lpszURL, nFlags, lpszTargetFrameName,
+		baPostedData, lpszHeaders, pbCancel);
+}
+
 void CSilverMiniBrowserView::OnInitialUpdate()
 {
 	CHtmlView::OnInitialUpdate();
 
-	Navigate2(_T("http://www.example.com"), 0, nullptr, nullptr);
+	Navigate2(_T("http://www.msn.com"), 0, nullptr, nullptr);
+
+	LoadHistory();
 }
 
 
@@ -102,7 +140,30 @@ void CSilverMiniBrowserView::OnBrowserHome()
 
 void CSilverMiniBrowserView::OnBrowserHistory()
 {
-	// 暂未实现，下个任务再做
-	AfxMessageBox(_T("历史记录功能即将实现"));
+	CHistoryDlg dlg(this);
+	dlg.DoModal();
+}
+
+void CSilverMiniBrowserView::SaveHistory()
+{
+	TCHAR szPath[MAX_PATH];
+	GetModuleFileName(NULL, szPath, MAX_PATH);
+	CString strDir(szPath);
+	int nPos = strDir.ReverseFind(_T('\\'));
+	if (nPos > 0) strDir = strDir.Left(nPos);
+	CString strFile = strDir + _T("\\history.txt");
+
+	CStdioFile file;
+	if (file.Open(strFile, CFile::modeWrite | CFile::modeCreate | CFile::typeText))
+	{
+		// 从 head 开始遍历，文件第 1 行 = 最新
+		POSITION pos = m_strHistory.GetHeadPosition();
+		while (pos != NULL)
+		{
+			CString line = m_strHistory.GetNext(pos) + _T("\n");
+			file.WriteString(line);
+		}
+		file.Close();
+	}
 }
 

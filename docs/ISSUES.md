@@ -89,6 +89,71 @@
   - 编译错误**成串出现**是 C++ 编译器的特点，**第一个错误才是关键**，后面都是级联反应
 - **相关代码**：`MainFrm.cpp:9`、`SilverMiniBrowserView.h:6`
 
+## 问题 #6：CStdioFile::WriteString 不自动加换行
+- **日期**：2026-06-04
+- **现象**：第一次 SaveHistory 后，`history.txt` 里所有 URL 拼成一长串：
+  ```
+  https://cn.bing.com/identity/idtokenv2https://cn.bing.com/fd/auth/signin/v2?...https://bing.com/http://www.example.com/
+  ```
+- **原因**：
+  - MFC 的 `CStdioFile::WriteString(LPCTSTR)` 写字符串**原样输出**，不附加任何终止符
+  - `CFile::typeText` 标志**不会**做 `\n` ↔ `\r\n` 转换，那是 `CArchive` 的事
+  - 我（Claude）最初给的代码 `file.WriteString(m_strHistory.GetNext(pos))` 没拼换行
+- **解决方案**：
+  ```cpp
+  CString line = m_strHistory.GetNext(pos) + _T("\n");
+  file.WriteString(line);
+  ```
+  - 写时拼 `\n`，读时 `ReadString` 会自动去掉行尾所有空白字符
+- **教训**：
+  - `WriteString` 和 `fputs` 行为一致 —— 写什么是什么，不帮你加 `\n`
+  - 对比 `fprintf` / `std::ofstream << ...` / `Console.WriteLine`，它们**会**自动加换行，容易混淆
+  - 跨平台要 CRLF 时手动拼 `\r\n`，或用 `CArchive`（会自动处理）
+- **相关代码**：`SilverMiniBrowserView.cpp:SaveHistory`
+
+## 问题 #7：CHtmlView::OnBeforeNavigate2 真实签名（vs 我最初给的错版）
+- **日期**：2026-06-04
+- **现象**：按 Claude 最初给的签名写实现，编译报 2 个错误：
+  - "无法用 LPCTSTR 初始化 CByteArray& 类型的引用"
+  - "LPBYTE* 类型的实参与 LPCTSTR 类型的形参不兼容"
+- **原因**：
+  - Claude 最初给的签名（**错**）：
+    ```cpp
+    LPCTSTR lpszURL, DWORD nFlags, LPCTSTR lpszTargetFrameName,
+    LPCTSTR lpszHeaders, LPBYTE* ppIIDArr, LPBOOL pbCancel
+    ```
+  - MFC `CHtmlView::OnBeforeNavigate2` **真实**签名：
+    ```cpp
+    LPCTSTR lpszURL, DWORD nFlags, LPCTSTR lpszTargetFrameName,
+    CByteArray& baPostedData, LPCTSTR lpszHeaders, BOOL* pbCancel
+    ```
+  - 第 4 个参数是 `CByteArray& baPostedData`（包装 POST 数据），不是 `LPBYTE* ppIIDArr`
+  - `LPBOOL` 也应该用 `BOOL*`（虽然 typedef 兼容，但标准是 BOOL*）
+- **解决方案**：改 .h 声明 + .cpp 实现 + 基类调用都按真实签名
+- **教训**：
+  - 这是 **IDispatch 底层 `DWebBrowserEvents2::BeforeNavigate2` 原始签名**（`VARIANT* PostData` / `LPBYTE* ppIIDArr`）和 **MFC 包装签名**（`CByteArray&`）的区别
+  - 看到博客/MFC 老资料时容易拿老版本签名来用
+  - 以后改 `CHtmlView` 派生类的虚函数，**先查 VS 当前版本的 afxhtml.h**
+- **相关代码**：`SilverMiniBrowserView.h:OnBeforeNavigate2`、`SilverMiniBrowserView.cpp:OnBeforeNavigate2`
+
+## 问题 #8：CStringList 加载用 AddHead 还是 AddTail（反直觉）
+- **日期**：2026-06-04
+- **现象**：用 `AddHead` 读文件后，最旧的 URL 跑到了链表头
+- **原因**：
+  - 文件第 1 行是 `m_strHistory` 的 head（最新）
+  - 按行读 + 每次 AddHead，**最后**读到的会变成 head（最旧）——顺序反转了
+- **解决方案**：用 `AddTail`，保持最新在 head
+  ```cpp
+  while (file.ReadString(line))
+      m_strHistory.AddTail(line);   // ✓
+  ```
+- **教训**：
+  - 这种"反向加载"的伪逻辑容易绕晕
+  - SaveHistory 写 head→tail 顺序（最新写第 1 行）
+  - LoadHistory 用 AddTail 让"最新在 head" 的不变量保持
+  - 写代码前先在纸上推一遍"读 3 行后链表是什么样"
+- **相关代码**：`SilverMiniBrowserView.cpp:LoadHistory`
+
 ---
 
 ## 文档维护说明
